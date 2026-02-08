@@ -1,0 +1,17 @@
+services:
+  countdown-timer:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      # Set your public URL here (important for embed codes)
+      - BASE_URL=https://timer.yourdomain.com
+      - PORT=8080
+      - DEBUG=false
+    restart: unless-stopped
+    # Optional: resource limits
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+          cpus: "1.0"

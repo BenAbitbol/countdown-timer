@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Countdown Timer Generator</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --code-bg: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 600px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.6rem 0.75rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            color: var(--text);
+            background: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .color-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .color-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .color-input-wrapper input[type="color"] {
+            width: 42px;
+            height: 42px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            padding: 2px;
+        }
+
+        .color-input-wrapper input[type="text"] {
+            flex: 1;
+            padding: 0.6rem 0.75rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+        }
+
+        .color-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 600px) {
+            .color-row { grid-template-columns: 1fr; }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.85rem 2rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: white;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Preview section */
+        .preview-area {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            min-height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .preview-area img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .preview-placeholder {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        /* Code output */
+        .code-output {
+            display: none;
+        }
+
+        .code-output.visible {
+            display: block;
+        }
+
+        .code-block {
+            background: var(--code-bg);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-top: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .code-block pre {
+            color: #e2e8f0;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.82rem;
+            line-height: 1.6;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .code-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-top: 1.25rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: #cbd5e1;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        /* Tabs for code sections */
+        .code-tabs {
+            display: flex;
+            gap: 0;
+            margin-top: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .code-tab {
+            padding: 0.5rem 1.25rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: all 0.2s;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .code-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .code-tab:hover {
+            color: var(--text);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .info-text {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="badge">Unlimited views - Self-hosted</div>
+            <h1>Email Countdown Timer</h1>
+            <p>Generate countdown timers for your email campaigns. No limits.</p>
+        </header>
+
+        <!-- Configuration Form -->
+        <div class="card">
+            <h2>Configure your timer</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="end-date">End Date</label>
+                    <input type="date" id="end-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="end-time">End Time</label>
+                    <input type="time" id="end-time" value="23:59" required>
+                </div>
+                <div class="form-group">
+                    <label for="timezone">Time Zone</label>
+                    <select id="timezone"></select>
+                </div>
+                <div class="form-group">
+                    <label for="language">Language</label>
+                    <select id="language">
+                        <option value="en">English</option>
+                        <option value="fr" selected>Français</option>
+                        <option value="es">Español</option>
+                        <option value="de">Deutsch</option>
+                        <option value="it">Italiano</option>
+                        <option value="pt">Português</option>
+                        <option value="nl">Nederlands</option>
+                        <option value="pl">Polski</option>
+                        <option value="sv">Svenska</option>
+                        <option value="da">Dansk</option>
+                        <option value="no">Norsk</option>
+                        <option value="fi">Suomi</option>
+                        <option value="ru">Русский</option>
+                        <option value="ja">日本語</option>
+                        <option value="zh">中文</option>
+                        <option value="ko">한국어</option>
+                        <option value="ar">العربية</option>
+                        <option value="tr">Türkçe</option>
+                        <option value="ro">Română</option>
+                        <option value="cs">Čeština</option>
+                        <option value="hu">Magyar</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.5rem;">
+                <label style="font-size: 0.85rem; font-weight: 600; display: block; margin-bottom: 0.75rem;">Colors</label>
+                <div class="color-row">
+                    <div class="color-group">
+                        <label>Background</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="bg-color" value="#ffffff">
+                            <input type="text" id="bg-color-text" value="#ffffff" maxlength="7">
+                        </div>
+                    </div>
+                    <div class="color-group">
+                        <label>Digits</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="digit-color" value="#000000">
+                            <input type="text" id="digit-color-text" value="#000000" maxlength="7">
+                        </div>
+                    </div>
+                    <div class="color-group">
+                        <label>Labels</label>
+                        <div class="color-input-wrapper">
+                            <input type="color" id="label-color" value="#666666">
+                            <input type="text" id="label-color-text" value="#666666" maxlength="7">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="show-days" checked>
+                    <label for="show-days">Show days</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="transparent-bg">
+                    <label for="transparent-bg">Transparent background</label>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="generateTimer()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                GENERATE
+            </button>
+        </div>
+
+        <!-- Preview -->
+        <div class="card">
+            <h2>Preview</h2>
+            <div class="preview-area" id="preview-area">
+                <span class="preview-placeholder">Configure your timer above and click Generate</span>
+            </div>
+        </div>
+
+        <!-- Code Output -->
+        <div class="card code-output" id="code-output">
+            <h2>Embed Code</h2>
+
+            <div class="code-tabs">
+                <button class="code-tab active" onclick="switchTab('html')">HTML Code</button>
+                <button class="code-tab" onclick="switchTab('url')">Image URL</button>
+                <button class="code-tab" onclick="switchTab('dynamic')">Dynamic Timer</button>
+            </div>
+
+            <div class="tab-content active" id="tab-html">
+                <p class="info-text">Copy this HTML code and paste it into your email template.</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('html-code')">Copy</button>
+                    <pre id="html-code"></pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-url">
+                <p class="info-text">Use this URL directly as an image source.</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('url-code')">Copy</button>
+                    <pre id="url-code"></pre>
+                </div>
+            </div>
+
+            <div class="tab-content" id="tab-dynamic">
+                <p class="info-text">
+                    For dynamic timers, replace <code>{{UNIX_TIMESTAMP}}</code> with a variable
+                    from your email platform (e.g. Jinja, Liquid, Handlebars).
+                    This lets each recipient get a personalized countdown.
+                </p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('dynamic-code')">Copy</button>
+                    <pre id="dynamic-code"></pre>
+                </div>
+            </div>
+
+            <div style="margin-top: 1.25rem;">
+                <p class="code-label">Center in email (optional wrapper)</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('center-code')">Copy</button>
+                    <pre id="center-code">&lt;table align="center"&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;
+      &lt;td&gt;
+        &lt;!-- paste your timer code here --&gt;
+      &lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</pre>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            Self-hosted Email Countdown Timer &middot; No view limits &middot; No tracking
+        </footer>
+    </div>
+
+    <script>
+        // ─── Timezone population ─────────────────────────────────────────
+        const timezones = Intl.supportedValuesOf
+            ? Intl.supportedValuesOf('timeZone')
+            : [
+                'UTC', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'Europe/Madrid',
+                'Europe/Rome', 'Europe/Amsterdam', 'Europe/Brussels', 'Europe/Zurich',
+                'Europe/Stockholm', 'Europe/Oslo', 'Europe/Copenhagen', 'Europe/Helsinki',
+                'Europe/Warsaw', 'Europe/Prague', 'Europe/Budapest', 'Europe/Bucharest',
+                'Europe/Athens', 'Europe/Istanbul', 'Europe/Moscow',
+                'America/New_York', 'America/Chicago', 'America/Denver', 'America/Los_Angeles',
+                'America/Toronto', 'America/Sao_Paulo', 'America/Mexico_City', 'America/Argentina/Buenos_Aires',
+                'Asia/Tokyo', 'Asia/Shanghai', 'Asia/Seoul', 'Asia/Singapore', 'Asia/Dubai',
+                'Asia/Kolkata', 'Asia/Hong_Kong',
+                'Australia/Sydney', 'Australia/Melbourne', 'Pacific/Auckland',
+                'Africa/Cairo', 'Africa/Johannesburg', 'Africa/Lagos',
+            ];
+
+        const tzSelect = document.getElementById('timezone');
+        const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+        timezones.forEach(tz => {
+            const opt = document.createElement('option');
+            opt.value = tz;
+            opt.textContent = tz.replace(/_/g, ' ');
+            if (tz === userTz) opt.selected = true;
+            tzSelect.appendChild(opt);
+        });
+
+        // Default end date: 7 days from now
+        const defaultEnd = new Date(Date.now() + 7 * 86400000);
+        document.getElementById('end-date').value = defaultEnd.toISOString().split('T')[0];
+
+        // ─── Color sync ──────────────────────────────────────────────────
+        function syncColor(colorId, textId) {
+            const colorInput = document.getElementById(colorId);
+            const textInput = document.getElementById(textId);
+
+            colorInput.addEventListener('input', () => {
+                textInput.value = colorInput.value;
+                updatePreviewLive();
+            });
+
+            textInput.addEventListener('input', () => {
+                if (/^#[0-9a-fA-F]{6}$/.test(textInput.value)) {
+                    colorInput.value = textInput.value;
+                    updatePreviewLive();
+                }
+            });
+        }
+
+        syncColor('bg-color', 'bg-color-text');
+        syncColor('digit-color', 'digit-color-text');
+        syncColor('label-color', 'label-color-text');
+
+        // Transparent bg toggle
+        document.getElementById('transparent-bg').addEventListener('change', function() {
+            const bgInputs = document.querySelectorAll('#bg-color, #bg-color-text');
+            bgInputs.forEach(el => el.disabled = this.checked);
+        });
+
+        // ─── Generate Timer ──────────────────────────────────────────────
+        let currentTimerUrl = '';
+
+        function getTimerParams() {
+            const endDate = document.getElementById('end-date').value;
+            const endTime = document.getElementById('end-time').value;
+            const tz = document.getElementById('timezone').value;
+            const lang = document.getElementById('language').value;
+            const bgColor = document.getElementById('bg-color-text').value.replace('#', '');
+            const digitColor = document.getElementById('digit-color-text').value.replace('#', '');
+            const labelColor = document.getElementById('label-color-text').value.replace('#', '');
+            const showDays = document.getElementById('show-days').checked;
+            const transparent = document.getElementById('transparent-bg').checked;
+
+            if (!endDate) {
+                alert('Please select an end date');
+                return null;
+            }
+
+            // Convert to Unix timestamp using the selected timezone
+            const dateStr = `${endDate}T${endTime || '23:59'}:00`;
+            const dateInTz = new Date(new Date(dateStr).toLocaleString('en-US', { timeZone: tz }));
+
+            // More reliable: compute offset
+            const localDate = new Date(dateStr);
+            const targetDate = new Date(localDate.toLocaleString('en-US', { timeZone: tz }));
+            const offset = localDate.getTime() - targetDate.getTime();
+            const targetTimestamp = Math.floor((localDate.getTime() + offset) / 1000);
+
+            return {
+                target_timestamp: targetTimestamp,
+                bg_color: bgColor,
+                digit_color: digitColor,
+                label_color: labelColor,
+                lang: lang,
+                show_days: showDays,
+                transparent: transparent,
+            };
+        }
+
+        function buildTimerUrl(params, forEmbed = false) {
+            const queryParams = new URLSearchParams({
+                d: params.target_timestamp,
+                bg: params.bg_color,
+                dc: params.digit_color,
+                lc: params.label_color,
+                lang: params.lang,
+                days: params.show_days ? '1' : '0',
+                t: params.transparent ? '1' : '0',
+                gif: '1',
+                frames: '30',
+            });
+            return `/countdown/timer.gif?${queryParams.toString()}`;
+        }
+
+        function buildPreviewUrl(params) {
+            // For preview, use fewer frames for faster loading
+            const queryParams = new URLSearchParams({
+                d: params.target_timestamp,
+                bg: params.bg_color,
+                dc: params.digit_color,
+                lc: params.label_color,
+                lang: params.lang,
+                days: params.show_days ? '1' : '0',
+                t: params.transparent ? '1' : '0',
+                gif: '1',
+                frames: '10',
+            });
+            return `/countdown/timer.gif?${queryParams.toString()}`;
+        }
+
+        function generateTimer() {
+            const params = getTimerParams();
+            if (!params) return;
+
+            const timerUrl = buildTimerUrl(params);
+            const previewUrl = buildPreviewUrl(params);
+            const baseUrl = window.location.origin;
+            const fullUrl = baseUrl + timerUrl;
+
+            // Update preview (use fewer frames for speed)
+            const previewArea = document.getElementById('preview-area');
+            const bgStyle = params.transparent
+                ? 'background: repeating-conic-gradient(#e2e8f0 0% 25%, white 0% 50%) 50% / 20px 20px;'
+                : `background: #${params.bg_color};`;
+            previewArea.innerHTML = `<img src="${previewUrl}&_t=${Date.now()}" alt="Countdown Preview" style="max-width: 100%;">`;
+            previewArea.style.cssText = bgStyle + ' border-radius: 12px; padding: 2rem;';
+
+            // Update code blocks — embed uses full 30-frame GIF
+            const htmlCode = `<a href="#" target="_blank">\n  <img src="${fullUrl}" alt="Countdown Timer"\n       style="display: block; max-width: 600px; width: 100%;" />\n</a>`;
+
+            document.getElementById('html-code').textContent = htmlCode;
+            document.getElementById('url-code').textContent = fullUrl;
+
+            // Dynamic timer
+            const dynamicParams = new URLSearchParams({
+                d: '{{UNIX_TIMESTAMP}}',
+                bg: params.bg_color,
+                dc: params.digit_color,
+                lc: params.label_color,
+                lang: params.lang,
+                days: params.show_days ? '1' : '0',
+                t: params.transparent ? '1' : '0',
+                gif: '1',
+                frames: '30',
+            });
+            const dynamicUrl = `${baseUrl}/countdown/timer.gif?${dynamicParams.toString()}`;
+            document.getElementById('dynamic-code').textContent =
+                `<img src="${dynamicUrl}" alt="Countdown Timer"\n     style="display: block; max-width: 600px; width: 100%;" />`;
+
+            // Show code output
+            document.getElementById('code-output').classList.add('visible');
+
+            currentTimerUrl = timerUrl;
+        }
+
+        function updatePreviewLive() {
+            if (!currentTimerUrl) return;
+            generateTimer();
+        }
+
+        // ─── Tabs ────────────────────────────────────────────────────────
+        function switchTab(tabName) {
+            document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+        }
+
+        // ─── Copy to clipboard ───────────────────────────────────────────
+        function copyCode(elementId) {
+            const text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                btn.textContent = 'Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = 'Copy';
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
