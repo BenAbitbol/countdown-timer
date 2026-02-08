@@ -21,6 +21,7 @@ from image_generator import (
     generate_countdown_image,
     generate_animated_gif,
     TRANSLATIONS,
+    FONT_FAMILIES,
 )
 
 # ─── Configuration ───────────────────────────────────────────────────────────
@@ -58,6 +59,11 @@ def parse_timer_params(params):
     transparent = params.get("t", "0") == "1"
     animated = params.get("gif", "1") == "1"  # GIF animated by default
     gif_frames = min(int(params.get("frames", "30")), 60)
+    font_family = params.get("font", None)
+
+    # Validate font family
+    if font_family and font_family not in FONT_FAMILIES:
+        font_family = None  # fallback to default
 
     # Sanitize hex colors
     for color in [bg, dc, lc]:
@@ -78,6 +84,7 @@ def parse_timer_params(params):
         "transparent": transparent,
         "animated": animated,
         "gif_frames": gif_frames,
+        "font_family": font_family,
     }
 
 
@@ -97,12 +104,13 @@ def generate_timer_response(params):
 
     animated = timer_params.pop("animated", True)
     gif_frames = timer_params.pop("gif_frames", 30)
+    font_family = timer_params.pop("font_family", None)
 
     if animated:
-        img_bytes = generate_animated_gif(**timer_params, frames=gif_frames)
+        img_bytes = generate_animated_gif(**timer_params, frames=gif_frames, font_family=font_family)
         content_type = "image/gif"
     else:
-        img_bytes = generate_countdown_image(**timer_params)
+        img_bytes = generate_countdown_image(**timer_params, font_family=font_family)
         content_type = "image/png"
 
     return img_bytes, content_type
@@ -163,6 +171,10 @@ def create_flask_app():
             "days": "1" if data.get("show_days", True) else "0",
         }
 
+        font = data.get("font_family")
+        if font and font in FONT_FAMILIES:
+            params["font"] = font
+
         query = urllib.parse.urlencode(params)
         timer_url = f"{base}/countdown/timer.png?{query}"
 
@@ -171,6 +183,20 @@ def create_flask_app():
             f'  <img src="{timer_url}" alt="Countdown Timer" '
             f'style="display: block; max-width: 500px; width: 100%;" />\n'
             f'</a>'
+        )
+
+        # Table HTML (email-safe)
+        table_code = (
+            f'<table align="center" cellpadding="0" cellspacing="0" border="0">\n'
+            f'  <tbody>\n'
+            f'    <tr>\n'
+            f'      <td>\n'
+            f'        <img src="{timer_url}" alt="Countdown Timer" '
+            f'style="display: block; max-width: 600px; width: 100%;" />\n'
+            f'      </td>\n'
+            f'    </tr>\n'
+            f'  </tbody>\n'
+            f'</table>'
         )
 
         # Dynamic timer URL (with Unix timestamp placeholder)
@@ -186,6 +212,7 @@ def create_flask_app():
         return jsonify({
             "timer_url": timer_url,
             "html_code": html_code,
+            "table_code": table_code,
             "dynamic_url": dynamic_url,
             "dynamic_code": dynamic_code,
         })
@@ -278,6 +305,11 @@ def run_stdlib_server():
                     "lang": data.get("lang", "en"),
                     "days": "1" if data.get("show_days", True) else "0",
                 }
+
+                font = data.get("font_family")
+                if font and font in FONT_FAMILIES:
+                    params["font"] = font
+
                 query = urllib.parse.urlencode(params)
                 timer_url = f"{base}/countdown/timer.png?{query}"
 
@@ -286,6 +318,19 @@ def run_stdlib_server():
                     f'  <img src="{timer_url}" alt="Countdown Timer" '
                     f'style="display: block; max-width: 500px; width: 100%;" />\n'
                     f'</a>'
+                )
+
+                table_code = (
+                    f'<table align="center" cellpadding="0" cellspacing="0" border="0">\n'
+                    f'  <tbody>\n'
+                    f'    <tr>\n'
+                    f'      <td>\n'
+                    f'        <img src="{timer_url}" alt="Countdown Timer" '
+                    f'style="display: block; max-width: 600px; width: 100%;" />\n'
+                    f'      </td>\n'
+                    f'    </tr>\n'
+                    f'  </tbody>\n'
+                    f'</table>'
                 )
 
                 dynamic_params = dict(params)
@@ -300,6 +345,7 @@ def run_stdlib_server():
                 result = json_mod.dumps({
                     "timer_url": timer_url,
                     "html_code": html_code,
+                    "table_code": table_code,
                     "dynamic_url": dynamic_url,
                     "dynamic_code": dynamic_code,
                 })

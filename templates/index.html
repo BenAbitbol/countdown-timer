@@ -259,6 +259,7 @@
             margin-bottom: 0.25rem;
         }
 
+        /* Copy button with enhanced feedback */
         .copy-btn {
             position: absolute;
             top: 0.5rem;
@@ -270,7 +271,10 @@
             border-radius: 6px;
             font-size: 0.75rem;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
         }
 
         .copy-btn:hover {
@@ -282,6 +286,13 @@
             background: var(--success);
             color: white;
             border-color: var(--success);
+            animation: copyBounce 0.3s ease;
+        }
+
+        @keyframes copyBounce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
         }
 
         /* Tabs for code sections */
@@ -290,6 +301,7 @@
             gap: 0;
             margin-top: 1rem;
             border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
         }
 
         .code-tab {
@@ -360,6 +372,56 @@
             font-weight: 500;
             margin-bottom: 0;
         }
+
+        /* ─── Preset styles ─────────────────────────────────────────── */
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .presets-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .preset-card {
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .preset-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .preset-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .preset-preview {
+            height: 40px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.4rem;
+        }
+
+        .preset-name {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
     </style>
 </head>
 <body>
@@ -369,6 +431,37 @@
             <h1>Email Countdown Timer</h1>
             <p>Generate countdown timers for your email campaigns. No limits.</p>
         </header>
+
+        <!-- Preset Styles -->
+        <div class="card">
+            <h2>Quick Styles</h2>
+            <div class="presets-grid">
+                <div class="preset-card" onclick="applyPreset('classic')">
+                    <div class="preset-preview" style="background: #ffffff; color: #000000; border: 1px solid #e2e8f0;">12 : 34 : 56</div>
+                    <span class="preset-name">Classic</span>
+                </div>
+                <div class="preset-card" onclick="applyPreset('modern')">
+                    <div class="preset-preview" style="background: #f8fafc; color: #1e293b; border: 1px solid #e2e8f0;">12 : 34 : 56</div>
+                    <span class="preset-name">Modern</span>
+                </div>
+                <div class="preset-card" onclick="applyPreset('gradient')">
+                    <div class="preset-preview" style="background: #1d4ed8; color: #ffffff;">12 : 34 : 56</div>
+                    <span class="preset-name">Blue</span>
+                </div>
+                <div class="preset-card" onclick="applyPreset('neon')">
+                    <div class="preset-preview" style="background: #fbbf24; color: #000000;">12 : 34 : 56</div>
+                    <span class="preset-name">Neon</span>
+                </div>
+                <div class="preset-card" onclick="applyPreset('bold')">
+                    <div class="preset-preview" style="background: #dc2626; color: #ffffff;">12 : 34 : 56</div>
+                    <span class="preset-name">Bold Red</span>
+                </div>
+                <div class="preset-card" onclick="applyPreset('elegant')">
+                    <div class="preset-preview" style="background: #0a0a0a; color: #d4af37;">12 : 34 : 56</div>
+                    <span class="preset-name">Elegant Dark</span>
+                </div>
+            </div>
+        </div>
 
         <!-- Configuration Form -->
         <div class="card">
@@ -390,26 +483,39 @@
                     <label for="language">Language</label>
                     <select id="language">
                         <option value="en">English</option>
-                        <option value="fr" selected>Français</option>
-                        <option value="es">Español</option>
+                        <option value="fr" selected>Fran&ccedil;ais</option>
+                        <option value="es">Espa&ntilde;ol</option>
                         <option value="de">Deutsch</option>
                         <option value="it">Italiano</option>
-                        <option value="pt">Português</option>
+                        <option value="pt">Portugu&ecirc;s</option>
                         <option value="nl">Nederlands</option>
                         <option value="pl">Polski</option>
                         <option value="sv">Svenska</option>
                         <option value="da">Dansk</option>
                         <option value="no">Norsk</option>
                         <option value="fi">Suomi</option>
-                        <option value="ru">Русский</option>
-                        <option value="ja">日本語</option>
-                        <option value="zh">中文</option>
-                        <option value="ko">한국어</option>
-                        <option value="ar">العربية</option>
-                        <option value="tr">Türkçe</option>
-                        <option value="ro">Română</option>
-                        <option value="cs">Čeština</option>
+                        <option value="ru">&#x420;&#x443;&#x441;&#x441;&#x43A;&#x438;&#x439;</option>
+                        <option value="ja">&#x65E5;&#x672C;&#x8A9E;</option>
+                        <option value="zh">&#x4E2D;&#x6587;</option>
+                        <option value="ko">&#xD55C;&#xAD6D;&#xC5B4;</option>
+                        <option value="ar">&#x627;&#x644;&#x639;&#x631;&#x628;&#x64A;&#x629;</option>
+                        <option value="tr">T&uuml;rk&ccedil;e</option>
+                        <option value="ro">Rom&acirc;n&#x103;</option>
+                        <option value="cs">&#x10C;e&#x161;tina</option>
                         <option value="hu">Magyar</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="font-select">Font</label>
+                    <select id="font-select">
+                        <option value="Poppins" selected>Poppins</option>
+                        <option value="Roboto">Roboto</option>
+                        <option value="Lato">Lato</option>
+                        <option value="Montserrat">Montserrat</option>
+                        <option value="Open Sans">Open Sans</option>
+                        <option value="Oswald">Oswald</option>
+                        <option value="Bebas Neue">Bebas Neue</option>
+                        <option value="Raleway">Raleway</option>
                     </select>
                 </div>
             </div>
@@ -471,9 +577,10 @@
             <h2>Embed Code</h2>
 
             <div class="code-tabs">
-                <button class="code-tab active" onclick="switchTab('html')">HTML Code</button>
-                <button class="code-tab" onclick="switchTab('url')">Image URL</button>
-                <button class="code-tab" onclick="switchTab('dynamic')">Dynamic Timer</button>
+                <button class="code-tab active" onclick="switchTab('html', this)">HTML Code</button>
+                <button class="code-tab" onclick="switchTab('url', this)">Image URL</button>
+                <button class="code-tab" onclick="switchTab('table', this)">Table HTML (Email-safe)</button>
+                <button class="code-tab" onclick="switchTab('dynamic', this)">Dynamic Timer</button>
             </div>
 
             <div class="tab-content active" id="tab-html">
@@ -492,6 +599,14 @@
                 </div>
             </div>
 
+            <div class="tab-content" id="tab-table">
+                <p class="info-text">Email-safe table structure for maximum compatibility with all email clients (Outlook, Gmail, Yahoo, etc.).</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode('table-code')">Copy</button>
+                    <pre id="table-code"></pre>
+                </div>
+            </div>
+
             <div class="tab-content" id="tab-dynamic">
                 <p class="info-text">
                     For dynamic timers, replace <code>{{UNIX_TIMESTAMP}}</code> with a variable
@@ -503,22 +618,6 @@
                     <pre id="dynamic-code"></pre>
                 </div>
             </div>
-
-            <div style="margin-top: 1.25rem;">
-                <p class="code-label">Center in email (optional wrapper)</p>
-                <div class="code-block">
-                    <button class="copy-btn" onclick="copyCode('center-code')">Copy</button>
-                    <pre id="center-code">&lt;table align="center"&gt;
-  &lt;tbody&gt;
-    &lt;tr&gt;
-      &lt;td&gt;
-        &lt;!-- paste your timer code here --&gt;
-      &lt;/td&gt;
-    &lt;/tr&gt;
-  &lt;/tbody&gt;
-&lt;/table&gt;</pre>
-                </div>
-            </div>
         </div>
 
         <footer>
@@ -527,6 +626,45 @@
     </div>
 
     <script>
+        // ─── Presets ──────────────────────────────────────────────────
+        const presets = {
+            classic:  { bg: 'ffffff', digit: '000000', label: '666666', font: 'Poppins' },
+            modern:   { bg: 'f8fafc', digit: '1e293b', label: '64748b', font: 'Roboto' },
+            gradient: { bg: '1d4ed8', digit: 'ffffff', label: 'bfdbfe', font: 'Montserrat' },
+            neon:     { bg: 'fbbf24', digit: '000000', label: 'f59e0b', font: 'Bebas Neue' },
+            bold:     { bg: 'dc2626', digit: 'ffffff', label: 'fca5a5', font: 'Oswald' },
+            elegant:  { bg: '0a0a0a', digit: 'd4af37', label: '6b5d47', font: 'Lato' },
+        };
+
+        function applyPreset(presetName) {
+            const p = presets[presetName];
+            if (!p) return;
+
+            // Update colors
+            document.getElementById('bg-color-text').value = '#' + p.bg;
+            document.getElementById('bg-color').value = '#' + p.bg;
+            document.getElementById('digit-color-text').value = '#' + p.digit;
+            document.getElementById('digit-color').value = '#' + p.digit;
+            document.getElementById('label-color-text').value = '#' + p.label;
+            document.getElementById('label-color').value = '#' + p.label;
+
+            // Update font
+            document.getElementById('font-select').value = p.font;
+
+            // Uncheck transparent bg
+            document.getElementById('transparent-bg').checked = false;
+            document.querySelectorAll('#bg-color, #bg-color-text').forEach(el => el.disabled = false);
+
+            // Highlight active preset card
+            document.querySelectorAll('.preset-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.closest('.preset-card').classList.add('active');
+
+            // Auto-generate if timer was already generated
+            if (currentTimerUrl) {
+                generateTimer();
+            }
+        }
+
         // ─── Timezone population ─────────────────────────────────────────
         const timezones = Intl.supportedValuesOf
             ? Intl.supportedValuesOf('timeZone')
@@ -600,6 +738,7 @@
             const labelColor = document.getElementById('label-color-text').value.replace('#', '');
             const showDays = document.getElementById('show-days').checked;
             const transparent = document.getElementById('transparent-bg').checked;
+            const fontFamily = document.getElementById('font-select').value;
 
             if (!endDate) {
                 alert('Please select an end date');
@@ -624,11 +763,12 @@
                 lang: lang,
                 show_days: showDays,
                 transparent: transparent,
+                font_family: fontFamily,
             };
         }
 
-        function buildTimerUrl(params, forEmbed = false) {
-            const queryParams = new URLSearchParams({
+        function buildQueryParams(params, framesCount) {
+            const qp = {
                 d: params.target_timestamp,
                 bg: params.bg_color,
                 dc: params.digit_color,
@@ -637,25 +777,20 @@
                 days: params.show_days ? '1' : '0',
                 t: params.transparent ? '1' : '0',
                 gif: '1',
-                frames: '30',
-            });
-            return `/countdown/timer.gif?${queryParams.toString()}`;
+                frames: String(framesCount),
+            };
+            if (params.font_family && params.font_family !== 'Poppins') {
+                qp.font = params.font_family;
+            }
+            return new URLSearchParams(qp);
+        }
+
+        function buildTimerUrl(params) {
+            return `/countdown/timer.gif?${buildQueryParams(params, 30).toString()}`;
         }
 
         function buildPreviewUrl(params) {
-            // For preview, use fewer frames for faster loading
-            const queryParams = new URLSearchParams({
-                d: params.target_timestamp,
-                bg: params.bg_color,
-                dc: params.digit_color,
-                lc: params.label_color,
-                lang: params.lang,
-                days: params.show_days ? '1' : '0',
-                t: params.transparent ? '1' : '0',
-                gif: '1',
-                frames: '10',
-            });
-            return `/countdown/timer.gif?${queryParams.toString()}`;
+            return `/countdown/timer.gif?${buildQueryParams(params, 10).toString()}`;
         }
 
         function generateTimer() {
@@ -675,25 +810,20 @@
             previewArea.innerHTML = `<img src="${previewUrl}&_t=${Date.now()}" alt="Countdown Preview" style="max-width: 100%;">`;
             previewArea.style.cssText = bgStyle + ' border-radius: 12px; padding: 2rem;';
 
-            // Update code blocks — embed uses full 30-frame GIF
+            // Update code blocks -- embed uses full 30-frame GIF
             const htmlCode = `<a href="#" target="_blank">\n  <img src="${fullUrl}" alt="Countdown Timer"\n       style="display: block; max-width: 600px; width: 100%;" />\n</a>`;
+
+            // Table HTML (email-safe)
+            const tableCode = `<table align="center" cellpadding="0" cellspacing="0" border="0">\n  <tbody>\n    <tr>\n      <td>\n        <img src="${fullUrl}" alt="Countdown Timer"\n             style="display: block; max-width: 600px; width: 100%;" />\n      </td>\n    </tr>\n  </tbody>\n</table>`;
 
             document.getElementById('html-code').textContent = htmlCode;
             document.getElementById('url-code').textContent = fullUrl;
+            document.getElementById('table-code').textContent = tableCode;
 
             // Dynamic timer
-            const dynamicParams = new URLSearchParams({
-                d: '{{UNIX_TIMESTAMP}}',
-                bg: params.bg_color,
-                dc: params.digit_color,
-                lc: params.label_color,
-                lang: params.lang,
-                days: params.show_days ? '1' : '0',
-                t: params.transparent ? '1' : '0',
-                gif: '1',
-                frames: '30',
-            });
-            const dynamicUrl = `${baseUrl}/countdown/timer.gif?${dynamicParams.toString()}`;
+            const dynamicQp = buildQueryParams(params, 30);
+            dynamicQp.set('d', '{{UNIX_TIMESTAMP}}');
+            const dynamicUrl = `${baseUrl}/countdown/timer.gif?${dynamicQp.toString()}`;
             document.getElementById('dynamic-code').textContent =
                 `<img src="${dynamicUrl}" alt="Countdown Timer"\n     style="display: block; max-width: 600px; width: 100%;" />`;
 
@@ -709,20 +839,20 @@
         }
 
         // ─── Tabs ────────────────────────────────────────────────────────
-        function switchTab(tabName) {
+        function switchTab(tabName, btn) {
             document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
 
-            event.target.classList.add('active');
+            btn.classList.add('active');
             document.getElementById(`tab-${tabName}`).classList.add('active');
         }
 
-        // ─── Copy to clipboard ───────────────────────────────────────────
+        // ─── Copy to clipboard with enhanced feedback ────────────────
         function copyCode(elementId) {
             const text = document.getElementById(elementId).textContent;
             navigator.clipboard.writeText(text).then(() => {
-                const btn = event.target;
-                btn.textContent = 'Copied!';
+                const btn = event.target.closest('.copy-btn');
+                btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Copied!';
                 btn.classList.add('copied');
                 setTimeout(() => {
                     btn.textContent = 'Copy';

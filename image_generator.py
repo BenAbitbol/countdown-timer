@@ -66,30 +66,57 @@ def _get_script_dir():
     return os.path.dirname(os.path.abspath(__file__))
 
 
-def _load_font(size: int, bold: bool = True):
-    """Load the best available font at given size. Looks for bundled fonts first."""
-    script_dir = _get_script_dir()
+# ─── Font registry ───────────────────────────────────────────────────────────
+# Maps font family names to (bold_filename, medium_filename) in /fonts/
+FONT_FAMILIES = {
+    "Poppins":      ("Poppins-Bold.ttf",      "Poppins-Medium.ttf"),
+    "Roboto":       ("Roboto-Bold.ttf",        "Roboto-Medium.ttf"),
+    "Lato":         ("Lato-Bold.ttf",          "Lato-Regular.ttf"),
+    "Montserrat":   ("Montserrat-Bold.ttf",    "Montserrat-Medium.ttf"),
+    "Open Sans":    ("OpenSans-Bold.ttf",      "OpenSans-Medium.ttf"),
+    "Oswald":       ("Oswald-Bold.ttf",        "Oswald-Medium.ttf"),
+    "Bebas Neue":   ("BebasNeue-Regular.ttf",  "BebasNeue-Regular.ttf"),
+    "Raleway":      ("Raleway-Bold.ttf",       "Raleway-Medium.ttf"),
+}
 
+DEFAULT_FONT = "Poppins"
+
+
+def _load_font(size: int, bold: bool = True, font_family: str = None):
+    """Load the best available font at given size. Supports multiple font families."""
+    script_dir = _get_script_dir()
+    family = font_family or DEFAULT_FONT
+
+    # Try requested font family first
+    if family in FONT_FAMILIES:
+        bold_file, medium_file = FONT_FAMILIES[family]
+        target_file = bold_file if bold else medium_file
+        path = os.path.join(script_dir, "fonts", target_file)
+        try:
+            return ImageFont.truetype(path, size)
+        except (OSError, IOError):
+            pass
+
+    # Fallback to Poppins
+    if family != DEFAULT_FONT:
+        bold_file, medium_file = FONT_FAMILIES[DEFAULT_FONT]
+        target_file = bold_file if bold else medium_file
+        path = os.path.join(script_dir, "fonts", target_file)
+        try:
+            return ImageFont.truetype(path, size)
+        except (OSError, IOError):
+            pass
+
+    # System font fallbacks
     if bold:
         paths = [
-            # Bundled fonts (works on any OS)
-            os.path.join(script_dir, "fonts", "Poppins-Bold.ttf"),
-            # Linux system fonts
-            "/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf",
-            "/usr/share/fonts/truetype/lato/Lato-Black.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-            # macOS system fonts
             "/System/Library/Fonts/Helvetica.ttc",
             "/Library/Fonts/Arial Bold.ttf",
         ]
     else:
         paths = [
-            # Bundled fonts (works on any OS)
-            os.path.join(script_dir, "fonts", "Poppins-Medium.ttf"),
-            # Linux system fonts
-            "/usr/share/fonts/truetype/google-fonts/Poppins-Medium.ttf",
             "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-            # macOS system fonts
             "/System/Library/Fonts/Helvetica.ttc",
             "/Library/Fonts/Arial.ttf",
         ]
@@ -111,18 +138,19 @@ def _draw_single_frame(
     width: int,
     height: int,
     transparent: bool,
+    font_family: str = None,
 ) -> Image.Image:
-    """Draw a single countdown frame."""
+    """Draw a single countdown frame with improved Sendtric-like design."""
 
     # ── Fonts ──
-    # Scale digit size based on image height for responsiveness
-    digit_size = max(28, int(height * 0.52))
-    label_size = max(10, int(height * 0.13))
-    sep_size = max(20, int(height * 0.38))
+    # Bigger, bolder digits for a more imposing look
+    digit_size = max(32, int(height * 0.58))
+    label_size = max(10, int(height * 0.12))
+    sep_size = max(24, int(height * 0.44))
 
-    digit_font = _load_font(digit_size, bold=True)
-    label_font = _load_font(label_size, bold=False)
-    sep_font = _load_font(sep_size, bold=True)
+    digit_font = _load_font(digit_size, bold=True, font_family=font_family)
+    label_font = _load_font(label_size, bold=False, font_family=font_family)
+    sep_font = _load_font(sep_size, bold=True, font_family=font_family)
 
     # ── Create image ──
     if transparent:
@@ -133,7 +161,7 @@ def _draw_single_frame(
 
     if remaining["expired"]:
         expired_text = labels["expired"]
-        exp_font = _load_font(int(digit_size * 0.6), bold=True)
+        exp_font = _load_font(int(digit_size * 0.6), bold=True, font_family=font_family)
         bbox = draw.textbbox((0, 0), expired_text, font=exp_font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
         draw.text(((width - tw) // 2, (height - th) // 2 - bbox[1]), expired_text, fill=digit_rgb, font=exp_font)
@@ -148,24 +176,23 @@ def _draw_single_frame(
     segments.append((f"{remaining['seconds']:02d}", labels["seconds"]))
 
     # ── Measure ──
-    # Measure widest 2-digit string
     sample_bbox = draw.textbbox((0, 0), "00", font=digit_font)
     digit_w = sample_bbox[2] - sample_bbox[0]
     digit_h = sample_bbox[3] - sample_bbox[1]
-    digit_y_offset = sample_bbox[1]  # top bearing
+    digit_y_offset = sample_bbox[1]
 
     sep_bbox = draw.textbbox((0, 0), ":", font=sep_font)
     sep_w = sep_bbox[2] - sep_bbox[0]
     sep_h = sep_bbox[3] - sep_bbox[1]
     sep_y_offset = sep_bbox[1]
 
-    # Spacing
-    block_gap = int(width * 0.02)  # gap between separator and digits
+    # Spacing — slightly wider gaps for cleaner look
+    block_gap = int(width * 0.025)
     n = len(segments)
     total_w = (digit_w * n) + (sep_w * (n - 1)) + (block_gap * 2 * (n - 1))
 
-    # ── Vertical layout ──
-    label_gap = int(height * 0.04)
+    # ── Vertical layout — improved spacing ──
+    label_gap = int(height * 0.06)
     total_content_h = digit_h + label_gap + label_size
     start_y = (height - total_content_h) // 2
     digit_y = start_y
@@ -211,6 +238,7 @@ def generate_countdown_image(
     height: int = 130,
     show_days: bool = True,
     transparent: bool = False,
+    font_family: str = None,
     **kwargs,
 ) -> bytes:
     """Generate a static PNG countdown image."""
@@ -220,11 +248,10 @@ def generate_countdown_image(
     label_rgb = hex_to_rgb(label_color)
     remaining = get_remaining_time(target_timestamp)
 
-    img = _draw_single_frame(remaining, labels, bg_rgb, digit_rgb, label_rgb, show_days, width, height, transparent)
+    img = _draw_single_frame(remaining, labels, bg_rgb, digit_rgb, label_rgb, show_days, width, height, transparent, font_family=font_family)
 
     buf = io.BytesIO()
-    fmt = "PNG" if transparent else "PNG"
-    img.save(buf, format=fmt, optimize=True)
+    img.save(buf, format="PNG", optimize=True)
     buf.seek(0)
     return buf.getvalue()
 
@@ -240,6 +267,7 @@ def generate_animated_gif(
     show_days: bool = True,
     frames: int = 30,
     frame_duration: int = 1000,
+    font_family: str = None,
     **kwargs,
 ) -> bytes:
     """
@@ -255,7 +283,7 @@ def generate_animated_gif(
     images = []
     for offset in range(frames):
         remaining = get_remaining_time(target_timestamp, offset_seconds=offset)
-        frame = _draw_single_frame(remaining, labels, bg_rgb, digit_rgb, label_rgb, show_days, width, height, False)
+        frame = _draw_single_frame(remaining, labels, bg_rgb, digit_rgb, label_rgb, show_days, width, height, False, font_family=font_family)
         # Convert to P mode (palette) for smaller GIF
         frame_p = frame.quantize(colors=64, method=Image.Quantize.MEDIANCUT)
         images.append(frame_p)
